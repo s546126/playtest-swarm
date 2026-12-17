@@ -103,7 +103,7 @@ git log -p | grep -nE '/home/|/Users/|PRIVATE KEY' || echo clean
 ```
 
 The local working repo keeps **0 remotes**. Order after go-ahead: export → public repo + push →
-fill `[REPO_URL_PENDING]` → X post → fill `[X_POST_URL_PENDING]` → submit the form.
+fill `[REPO_URL_PENDING]` → X post → fill https://x.com/s546126nw/status/2133651746312659328 → submit the form.
 
 ## Submission form checklist (fill at submit time)
 
@@ -117,7 +117,7 @@ fill `[REPO_URL_PENDING]` → X post → fill `[X_POST_URL_PENDING]` → submit 
 | Demo video URL (88 s, includes the required line; confirm the official length rule) | https://youtu.be/Jfxssj9g2h4 |
 | How Fireworks Nexus is used | Codex CLI fix runner routed through Nexus (`--runner nexus-codex`, isolated `CODEX_HOME`); Claude Code via Nexus also supported |
 | Evidence / metrics | `docs/demo-evidence/README.md` |
-| X post URL | `[X_POST_URL_PENDING]` |
+| X post URL | https://x.com/s546126nw/status/2133651746312659328 |
 | Team | Solo — `[NAME / CONTACT EMAIL entered by owner in the form only]` |
 
 Repository URL: https://github.com/s546126/playtest-swarm (public, one clean commit).
