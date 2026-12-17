@@ -23,7 +23,7 @@ minimal, seeded, fake-clock replay.
 
 ## 🎬 Demo & live Fireworks Nexus result
 
-**Demo video:** `[VIDEO_URL_PENDING]` — 88 s walkthrough (1080p, narrated, burned-in captions), produced from [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+**Demo video:** https://youtu.be/Jfxssj9g2h4 — 88 s walkthrough (1080p, narrated, burned-in captions), produced from [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 One real `playtestswarm fix --target vibe-checkout --runner nexus-codex` run, Codex CLI routed
 through **Fireworks Nexus** (2026-12-16, commit `6bb8fc7`):

@@ -67,8 +67,7 @@ node packages/cli/dist/src/main.js fix --target vibe-checkout --runner mock \
   87.6 s, 1920×1080 H.264 + AAC, Samantha TTS narration, burned-in captions). The Live Swarm Dashboard
   segment is a real run on the Mac mini (offline-heuristic personas, labelled on screen); the Nexus repair,
   diff and fix report are the archived 2026-12-16 live run, labelled "archived live run" on screen.
-  This 87.6 s cut is the final submission video (owner decision, 2026-12-17). Upload, then fill `[VIDEO_URL_PENDING]` in
-  README.md and SUBMISSION_DRAFT.md.
+  This 87.6 s cut is the final submission video (owner decision, 2026-12-17). Uploaded (YouTube, unlisted): https://youtu.be/Jfxssj9g2h4
 - Check every frame for keys, emails, usernames, hostnames and absolute home paths before upload.
 
 The X draft (X only, @s546126nw) is in SUBMISSION_DRAFT.md. No publishing, remote creation, push
