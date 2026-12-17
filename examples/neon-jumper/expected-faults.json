@@ -1,0 +1,8 @@
+{
+  "target": "neon-jumper",
+  "expected": [
+    { "id": "wall-clip-softlock", "type": "SoftlockFreeze", "subtype": "softlock", "match": "\"mode\":\"ledge\"" },
+    { "id": "rapid-jump-typeerror", "type": "ConsoleError", "subtype": "uncaught-exception", "match": "setting 'x'" },
+    { "id": "narrow-hud-overlap", "type": "LayoutOverflow", "subtype": "hud-overlap", "match": "btn-jump" }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "playtest-swarm",
+  "version": "0.2.0",
+  "private": true,
+  "description": "PlaytestSwarm \u2014 a swarm of persona-driven playtest agents that hunts deterministic bugs in web games, web apps and mobile flows.",
+  "license": "MIT",
+  "author": "playtest-swarm contributors",
+  "type": "module",
+  "workspaces": [
+    "packages/sandbox-core",
+    "packages/fault-detectors",
+    "packages/swarm-engine",
+    "packages/live-dashboard",
+    "packages/reporter",
+    "packages/cli"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean",
+    "typecheck": "tsc -b --force",
+    "test": "npm run build && node --test --test-reporter=spec \"packages/*/dist/test/*.test.js\" && npm run test:e2e",
+    "demo": "npm run build && node packages/cli/dist/src/main.js demo --offline-heuristic",
+    "test:repro": "playwright test -c playwright.repro.config.ts",
+    "test:unit": "npm run build && node --test --test-reporter=spec \"packages/*/dist/test/*.test.js\"",
+    "test:e2e": "playwright test -c playwright.e2e.config.ts",
+    "live": "npm run build && node packages/cli/dist/src/main.js live --offline-heuristic",
+    "fix:demo": "npm run build && node packages/cli/dist/src/main.js fix --target vibe-checkout --runner mock --offline-heuristic"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3"
+  }
+}

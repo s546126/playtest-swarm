@@ -1,0 +1,18 @@
+{
+  "name": "sync-double-tap",
+  "description": "Tap Sync twice while the first sync runs, then keep tapping. Expected: UI freeze + ANR watchdog.",
+  "seed": 7,
+  "settleMs": 300,
+  "actions": [
+    { "kind": "click", "target": "onb.continue" },
+    { "kind": "click", "target": "home.sync" },
+    { "kind": "click", "target": "home.sync" },
+    { "kind": "click", "target": "home.settings" },
+    { "kind": "click", "target": "home.new" },
+    { "kind": "click", "target": "home.sync" },
+    { "kind": "click", "target": "home.settings" },
+    { "kind": "wait", "ms": 2000 },
+    { "kind": "click", "target": "home.new" },
+    { "kind": "wait", "ms": 3000 }
+  ]
+}

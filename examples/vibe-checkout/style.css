@@ -1,0 +1,27 @@
+* { box-sizing: border-box; }
+:root { --accent: #7c5cff; --bg: #0f0d1a; --card: #1a1730; --fg: #f1efff; }
+/* overflow-x is clipped so the page never shows a horizontal scrollbar. */
+html, body { margin: 0; overflow-x: hidden; background: var(--bg); color: var(--fg); font: 16px/1.4 system-ui, sans-serif; }
+.topbar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--card); flex-wrap: wrap; }
+.brand { color: var(--accent); font-size: 20px; }
+.vibe { display: flex; gap: 8px; flex: 1; min-width: 0; }
+.vibe input { flex: 1; min-width: 0; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+.caption { opacity: 0.7; margin-top: -8px; }
+input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #3a3560; background: #0b0a14; color: var(--fg); }
+button { font: 600 15px system-ui, sans-serif; padding: 10px 14px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+#lines { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+.line { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; background: var(--card); padding: 12px; border-radius: 12px; }
+.qty { display: flex; align-items: center; gap: 6px; }
+.qty button { width: 38px; padding: 8px 0; }
+.qty output { min-width: 24px; text-align: center; }
+.coupon { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.coupon p { flex-basis: 100%; margin: 0; min-height: 1.4em; color: #9cf59c; }
+/* BUG (intentional): nowrap row + fixed min-widths. At 390px the CTA is pushed past
+   the right edge, and because overflow-x is clipped it can never be scrolled into view. */
+.summary { display: flex; flex-wrap: nowrap; gap: 16px; align-items: stretch; background: var(--card); padding: 16px; border-radius: 14px; }
+.totals { min-width: 300px; display: grid; gap: 4px; }
+.totals span { float: right; }
+.grand { font-weight: 800; font-size: 18px; }
+#place-order { min-width: 170px; white-space: nowrap; font-size: 17px; }

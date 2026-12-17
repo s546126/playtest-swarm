@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlaytestSwarm · Live Swarm Dashboard</title>
+<style>
+:root{--bg:#0d0b1f;--card:#17142e;--card2:#1e1a3b;--line:#2c2754;--fg:#ece9ff;--mute:#8f8ab8;--ok:#3ddc97;--bad:#ff4d5e;--warn:#ffb347;
+--SoftlockFreeze:#ff6b6b;--ConsoleError:#ffb347;--DeadClick:#c792ea;--LayoutOverflow:#36c5f0;--MobileCrash:#ff4fd8}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line);background:#120f27;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:18px;white-space:nowrap}h1 b{color:#ff4fd8}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--mute);display:inline-block}
+.pill.ok i{background:var(--ok)}.pill.bad i{background:var(--bad)}.pill.run i{background:var(--warn);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.spacer{flex:1}
+button,select{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:inherit;cursor:pointer}
+button:hover{border-color:#6a5fd0}button:disabled{opacity:.4;cursor:default}
+button.primary{background:#ff4fd8;color:#14102b;border-color:#ff4fd8;font-weight:700}
+.ctl{display:flex;gap:6px;align-items:center}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;padding:14px 20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+h2{font-size:12px;margin:0 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;display:flex;align-items:center;gap:8px}
+.left,.right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.metric .n{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.metric .k{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.metric.alert .n{color:var(--bad)}
+.feeds{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.feed{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;min-width:0}
+.feed.faulted{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad) inset}
+.feed.hidden{display:none}
+.feed .hd{display:flex;justify-content:space-between;gap:6px;font-size:12px;margin-bottom:6px}
+.feed .hd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.feed .hd small{color:var(--mute);white-space:nowrap}
+.shot{position:relative;background:#000;border-radius:6px;overflow:hidden;line-height:0}
+.shot img{width:100%;height:auto;display:block}
+.shot .empty{height:120px;display:flex;align-items:center;justify-content:center;color:var(--mute);line-height:1.2}
+.shot .box{position:absolute;border:3px solid var(--bad);box-shadow:0 0 0 2px rgba(0,0,0,.6),0 0 12px var(--bad);border-radius:3px;pointer-events:none}
+.shot .tap{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;background:rgba(255,79,216,.6);pointer-events:none}
+.feed .cap{font-size:11px;color:var(--mute);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed .st{font-size:10px;font-weight:700;padding:0 6px;border-radius:6px;background:var(--line)}
+.feed .st.live{background:var(--warn);color:#14102b}.feed .st.crash,.feed .st.error{background:var(--bad)}
+#lanes svg{width:100%;display:block}
+#lanes .lbl{fill:var(--fg);font-size:11px}#lanes .ax{fill:var(--mute);font-size:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--card2);cursor:pointer;user-select:none}
+.chip.off{opacity:.35}.chip .c{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+#faults{display:flex;flex-direction:column;gap:10px;max-height:640px;overflow:auto}
+.fcard{border:2px solid var(--bad);border-radius:10px;padding:8px;background:#22101e}
+.fcard .t{font-weight:700;margin:6px 0 2px}.fcard .m{color:var(--mute);font-size:11px}
+.fcard .row{display:flex;gap:6px;margin-top:6px}
+.tag{display:inline-block;padding:0 7px;border-radius:6px;font-size:11px;font-weight:700;color:#14102b}
+.sev-critical{color:var(--bad)}.sev-major{color:var(--warn)}.sev-minor{color:var(--mute)}
+#actions{font:11px/1.5 ui-monospace,Menlo,monospace;max-height:260px;overflow:auto;background:#0b0a18;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+#actions div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#actions .bad{color:var(--bad)}#actions .model{color:#36c5f0}#actions .ph{color:var(--warn)}
+.tele{display:grid;gap:8px}
+.slot{border:1px dashed var(--line);border-radius:10px;padding:8px 10px}
+.slot .h{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.slot .s{font-size:11px;padding:0 8px;border-radius:6px;background:var(--line);font-weight:700}
+.slot .s.offline-heuristic,.slot .s.not-invoked,.slot .s.mock,.slot .s.command{background:#3a3560;color:var(--fg)}
+.slot .s.live,.slot .s.model{background:var(--ok);color:#0d0b1f}.slot .s.running{background:var(--warn);color:#0d0b1f}.slot .s.error{background:var(--bad)}
+.slot dl{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;margin:6px 0 0;font-size:11px}.slot dt{color:var(--mute)}.slot dd{margin:0;font-variant-numeric:tabular-nums;word-break:break-all}
+#fix ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+#fix li{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;background:var(--card2);border:1px solid var(--line)}
+#fix li .i{width:20px;text-align:center;font-weight:800}
+#fix li.pass{border-color:var(--ok)}#fix li.pass .i{color:var(--ok)}#fix li.fail{border-color:var(--bad)}#fix li.fail .i{color:var(--bad)}
+#fix li.running .i{color:var(--warn);animation:pulse 1s infinite}
+#fix li small{display:block;color:var(--mute);word-break:break-word}
+#artifacts a{display:inline-block;margin:0 8px 4px 0;color:#36c5f0}
+#viewer{position:fixed;inset:0;background:rgba(5,4,15,.86);display:none;align-items:center;justify-content:center;z-index:20}
+#viewer.open{display:flex}
+#viewer .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;width:min(1100px,94vw);max-height:94vh;overflow:auto}
+#viewer .shot{max-width:100%;margin:0 auto}
+#viewer .bar{display:flex;gap:8px;align-items:center;margin:8px 0}
+#viewer input[type=range]{flex:1}
+.mute{color:var(--mute)}
+.banner{padding:6px 20px;background:#2a1440;color:#ffd6f5;font-size:12px;display:none}.banner.show{display:block}
+@media (max-width:1100px){main{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Playtest<b>Swarm</b> · Live</h1>
+  <span class="pill" id="conn" data-testid="conn"><i></i><span>connecting…</span></span>
+  <span class="pill" id="status" data-testid="run-status"><i></i><span>idle</span></span>
+  <span class="pill" id="target" data-testid="target">no run yet</span>
+  <span class="pill" id="mode" data-testid="mode">mode: —</span>
+  <span class="spacer"></span>
+  <div class="ctl" id="trigger-ctl">
+    <select id="trigger-target" data-testid="trigger-target" title="Target to run"></select>
+    <button id="trigger" class="primary" data-testid="trigger" disabled>▶ Run swarm</button>
+  </div>
+  <div class="ctl">
+    <button id="replay" data-testid="replay" title="Re-play the recorded event stream from the start">⟲ Replay</button>
+    <select id="speed" data-testid="speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="16">16×</option><option value="64">64×</option></select>
+    <button id="live" data-testid="live-btn" title="Back to the live stream">● Live</button>
+  </div>
+</header>
+<div class="banner" id="banner" data-testid="replay-banner"></div>
+<main>
+  <div class="left">
+    <div class="metrics">
+      <div class="metric"><div class="n" id="m-sessions" data-testid="m-sessions">0</div><div class="k">sessions (active)</div></div>
+      <div class="metric"><div class="n" id="m-actions" data-testid="m-actions">0</div><div class="k">actions</div></div>
+      <div class="metric"><div class="n" id="m-aps">0</div><div class="k">actions / s (wall)</div></div>
+      <div class="metric"><div class="n" id="m-vt">0.0s</div><div class="k">virtual time (max)</div></div>
+      <div class="metric" id="m-faults-card"><div class="n" id="m-faults" data-testid="m-faults">0</div><div class="k">unique faults (this run) <span id="m-faults-all"></span></div></div>
+      <div class="metric"><div class="n" id="m-elapsed">0.0s</div><div class="k">elapsed (wall)</div></div>
+    </div>
+    <section>
+      <h2>Persona feeds <span class="mute" id="feeds-note"></span></h2>
+      <div class="chips" id="persona-chips" data-testid="persona-chips"></div>
+      <div class="feeds" id="feeds" data-testid="feeds"></div>
+    </section>
+    <section id="lanes">
+      <h2>Virtual-time swim lanes <span class="mute">ticks = actions · ◆ = faults · click to inspect</span></h2>
+      <div id="lanes-svg" data-testid="lanes"></div>
+    </section>
+    <section>
+      <h2>Action stream</h2>
+      <div id="actions" data-testid="actions"></div>
+    </section>
+  </div>
+  <div class="right">
+    <section>
+      <h2>Fault stream <span class="mute">deterministic detectors only</span></h2>
+      <div class="chips" id="fault-chips" data-testid="fault-chips"></div>
+      <div id="faults" data-testid="faults"><div class="mute" id="no-faults">No faults yet.</div></div>
+    </section>
+    <section id="fix" data-testid="fix-panel">
+      <h2>Fix loop <span class="mute">playtestswarm fix</span></h2>
+      <ol id="fix-steps"><li class="mute"><span class="i">·</span><span>Not running. Start with <code>playtestswarm fix --live</code>.</span></li></ol>
+    </section>
+    <section>
+      <h2>Telemetry</h2>
+      <div class="tele">
+        <div class="slot" data-testid="slot-fireworks"><div class="h"><span>Fireworks · persona model</span><span class="s" id="tele-fw-s">—</span></div><div class="mute" id="tele-fw-l">Waiting for a run.</div><dl id="tele-fw-d"></dl></div>
+        <div class="slot" data-testid="slot-nexus"><div class="h"><span>Nexus Auto · Codex / Claude fix agent</span><span class="s" id="tele-nx-s">not-invoked</span></div><div class="mute" id="tele-nx-l">No fix runner has been invoked.</div><dl id="tele-nx-d"></dl></div>
+      </div>
+    </section>
+    <section>
+      <h2>Artifacts</h2>
+      <div id="artifacts" data-testid="artifacts" class="mute">None yet.</div>
+    </section>
+  </div>
+</main>
+<div id="viewer" data-testid="viewer"><div class="panel">
+  <div class="bar"><b id="v-title">—</b><span class="spacer"></span><button id="v-close" data-testid="viewer-close">✕</button></div>
+  <div class="shot" id="v-shot"></div>
+  <div class="bar">
+    <button id="v-play" data-testid="viewer-play">▶</button>
+    <input type="range" id="v-range" min="0" max="0" value="0" data-testid="viewer-range">
+    <span id="v-pos" class="mute" style="min-width:90px;text-align:right">0/0</span>
+  </div>
+  <div id="v-cap" class="mute" data-testid="viewer-caption"></div>
+</div></div>
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const color = (t) => getComputedStyle(document.documentElement).getPropertyValue('--' + t).trim() || '#ff4d5e';
+const FAULT_TYPES = ['SoftlockFreeze', 'ConsoleError', 'DeadClick', 'LayoutOverflow', 'MobileCrash'];
+
+/* ------------------------------------------------------------------ state */
+const all = [];            // every envelope received (replay source)
+let mode = 'live';         // 'live' | 'replay'
+let cursor = 0;            // replay position in `all`
+let replayTimer = null;
+const hiddenTypes = new Set();
+const hiddenPersonas = new Set();
+let S = fresh();
+
+function fresh() {
+  return { runs: new Map(), run: null, sessions: new Map(), faults: [], faultSigs: new Map(), actions: [], log: [], phases: [], artifacts: [], tele: {}, triggers: { targets: [], busy: false }, t0: null, tLast: null, actionsTotal: 0, done: null };
+}
+
+function sessionKey(e) { return e.runId + '/' + e.sessionId; }
+
+function apply(env) {
+  const e = env.event;
+  if (S.t0 == null && e.type !== 'triggers') S.t0 = env.at;
+  S.tLast = env.at;
+  switch (e.type) {
+    case 'reset': { const tr = S.triggers; S = fresh(); S.triggers = tr; S.log.push({ cls: 'ph', text: '— reset: ' + e.reason }); break; }
+    case 'triggers': S.triggers = { targets: e.targets, busy: e.busy }; break;
+    case 'swarm-start':
+      S.run = { ...e, status: 'running', startedAt: env.at };
+      S.runs.set(e.runId, S.run);
+      S.log.push({ cls: 'ph', text: '▶ swarm ' + e.runId + ' on ' + e.target.name + ' (' + e.mode + ', personas: ' + e.personas.join(', ') + ')' });
+      if (e.mode === 'offline-heuristic') S.tele.fireworks = { status: 'offline-heuristic', label: 'Personas use deterministic heuristics — no model calls, no tokens. Reason: ' + (e.modeReason || 'offline'), data: {} };
+      else S.tele.fireworks = { status: 'model', label: 'Personas consult ' + e.model.model, data: { endpoint: e.model.baseUrl } };
+      break;
+    case 'session-start':
+      S.sessions.set(sessionKey(e), { key: sessionKey(e), runId: e.runId, id: e.sessionId, persona: e.persona, vp: e.viewport, status: 'live', frames: [], last: null, faults: 0, t: 0, actions: 0 });
+      break;
+    case 'action': {
+      const s = S.sessions.get(sessionKey(e)); if (!s) break;
+      if (e.frameUrl) s.frames.push({ url: e.frameUrl, step: e.step, t: e.t, vp: e.viewport, action: e.action, index: e.index, ok: e.ok });
+      s.last = e; s.t = e.t;
+      if (e.index >= 0) { s.actions++; S.actionsTotal++; S.actions.push({ key: s.key, t: e.tBefore, ok: e.ok, source: e.source });
+        S.log.push({ cls: e.ok ? (e.source === 'model' ? 'model' : '') : 'bad', persona: e.persona, text: (e.t / 1000).toFixed(2).padStart(7) + 's ' + e.sessionId + ' #' + e.index + ' ' + describe(e.action) + (e.ok ? '' : ' ✗ ' + (e.error || '')) }); }
+      break;
+    }
+    case 'fault': {
+      const s = S.sessions.get(sessionKey(e)); if (s) s.faults++;
+      const sig = e.runId + '|' + e.fault.signature;
+      let f = S.faultSigs.get(sig);
+      if (!f) { f = { n: S.faults.length + 1, sig, runId: e.runId, key: sessionKey(e), ...e, personas: [e.persona], count: 1, at: env.at }; S.faultSigs.set(sig, f); S.faults.push(f); }
+      else { f.count++; if (!f.personas.includes(e.persona)) f.personas.push(e.persona); }
+      S.log.push({ cls: 'bad', persona: e.persona, text: (e.t / 1000).toFixed(2).padStart(7) + 's ' + e.sessionId + ' ◆ ' + e.fault.type + '/' + e.fault.subtype + ' — ' + e.fault.title });
+      break;
+    }
+    case 'session-end': { const s = S.sessions.get(sessionKey(e)); if (s) { s.status = e.endedBy === 'budget' ? 'done' : e.endedBy; s.t = Math.max(s.t, e.t); } break; }
+    case 'swarm-end': {
+      const r = S.runs.get(e.runId); if (r) { r.status = 'done'; r.end = e; }
+      S.log.push({ cls: 'ph', text: '■ swarm ' + e.runId + ' done: ' + e.sessions + ' sessions, ' + e.actions + ' actions, ' + e.faults.length + ' unique faults in ' + (e.durationMs / 1000).toFixed(1) + 's' });
+      if (e.modelUsage && S.tele.fireworks && S.tele.fireworks.status === 'model') S.tele.fireworks.data = { ...S.tele.fireworks.data, calls: e.modelUsage.calls, failures: e.modelUsage.failures, 'prompt tokens': e.modelUsage.promptTokens, 'completion tokens': e.modelUsage.completionTokens };
+      break;
+    }
+    case 'job-start': S.log.push({ cls: 'ph', text: '▶ job ' + e.job + ': ' + e.command }); S.done = null; break;
+    case 'job-end': S.log.push({ cls: e.ok ? 'ph' : 'bad', text: '■ job ' + e.job + ': ' + e.summary }); S.done = { ok: e.ok, summary: e.summary }; break;
+    case 'phase': {
+      const id = (e.job || '') + '|' + e.phase;
+      const p = S.phases.find((x) => x.id === id);
+      if (p) Object.assign(p, { status: e.status, detail: e.detail, data: e.data }); else S.phases.push({ id, phase: e.phase, job: e.job, status: e.status, detail: e.detail, data: e.data });
+      S.log.push({ cls: e.status === 'fail' ? 'bad' : 'ph', text: '· ' + e.phase + ' → ' + e.status + (e.detail ? ' — ' + e.detail : '') });
+      break;
+    }
+    case 'artifact': if (!S.artifacts.some((a) => a.url === e.url)) S.artifacts.push(e); break;
+    case 'telemetry': S.tele[e.slot === 'nexus-auto' ? 'nexus' : 'fireworks'] = { status: e.status, label: e.label, data: e.data || {} }; break;
+  }
+}
+
+function describe(a) {
+  if (!a) return '';
+  const tgt = a.target ? ' ' + a.target : a.key ? ' ' + a.key : a.kind === 'tapXY' ? ' @' + Math.round(a.x) + ',' + Math.round(a.y) : a.kind === 'wait' ? ' ' + a.ms + 'ms' : '';
+  return a.kind + tgt + (a.count ? ' ×' + a.count : '') + (a.label ? '  «' + a.label + '»' : '');
+}
+
+/* ------------------------------------------------------------------ rendering */
+let raf = 0;
+function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+
+function shotHtml(frame, boxes, tap) {
+  if (!frame) return '<div class="empty">waiting for first frame…</div>';
+  const vp = frame.vp || { width: 1, height: 1 };
+  let h = '<img alt="frame" src="' + esc(frame.url) + '">';
+  for (const b of boxes || []) h += '<div class="box" style="left:' + (b.x / vp.width * 100).toFixed(2) + '%;top:' + (b.y / vp.height * 100).toFixed(2) + '%;width:' + (Math.max(4, b.width) / vp.width * 100).toFixed(2) + '%;height:' + (Math.max(4, b.height) / vp.height * 100).toFixed(2) + '%"></div>';
+  if (tap) h += '<div class="tap" style="left:' + (tap.x / vp.width * 100).toFixed(2) + '%;top:' + (tap.y / vp.height * 100).toFixed(2) + '%"></div>';
+  return h;
+}
+
+function renderChips() {
+  const counts = {}; for (const f of S.faults) counts[f.fault.type] = (counts[f.fault.type] || 0) + 1;
+  $('#fault-chips').innerHTML = FAULT_TYPES.map((t) => '<span class="chip' + (hiddenTypes.has(t) ? ' off' : '') + '" data-type="' + t + '" data-testid="chip-' + t + '"><span class="c" style="background:' + color(t) + '"></span>' + t + ' <b>' + (counts[t] || 0) + '</b></span>').join('');
+  const personas = [...new Set([...S.sessions.values()].map((s) => s.persona))];
+  $('#persona-chips').innerHTML = personas.map((p) => '<span class="chip' + (hiddenPersonas.has(p) ? ' off' : '') + '" data-persona="' + esc(p) + '" data-testid="pchip-' + esc(p) + '">' + esc(p) + '</span>').join('');
+}
+
+function render() {
+  // Feeds, lanes and metrics follow the current run; the fault stream keeps every run.
+  const sessions = [...S.sessions.values()].filter((s) => !S.run || s.runId === S.run.runId);
+  const runFaults = S.faults.filter((f) => !S.run || f.runId === S.run.runId);
+  const runActions = sessions.reduce((n, s) => n + s.actions, 0);
+  const active = sessions.filter((s) => s.status === 'live').length;
+  $('#m-sessions').textContent = sessions.length + ' (' + active + ')';
+  $('#m-actions').textContent = runActions;
+  const wall = S.t0 != null ? (S.tLast - S.t0) / 1000 : 0;
+  $('#m-elapsed').textContent = wall.toFixed(1) + 's';
+  $('#m-aps').textContent = wall > 0 ? (S.actionsTotal / wall).toFixed(1) : '0';
+  $('#m-faults-all').textContent = S.runs.size > 1 ? 'all runs: ' + S.faults.length : '';
+  $('#m-vt').textContent = (Math.max(0, ...sessions.map((s) => s.t)) / 1000).toFixed(1) + 's';
+  $('#m-faults').textContent = runFaults.length;
+  $('#m-faults-card').classList.toggle('alert', runFaults.length > 0);
+
+  const run = S.run;
+  const st = $('#status');
+  const busy = S.triggers.busy || (run && run.status === 'running') || S.phases.some((p) => p.status === 'running');
+  st.className = 'pill ' + (busy ? 'run' : S.done ? (S.done.ok ? 'ok' : 'bad') : run ? 'ok' : '');
+  st.lastElementChild.textContent = busy ? 'running' : S.done ? (S.done.ok ? 'done ✓' : 'done ✗') : run ? 'done' : 'idle';
+  $('#target').textContent = run ? 'target: ' + run.target.name + ' · ' + run.runId : 'no run yet';
+  $('#mode').textContent = 'mode: ' + (run ? run.mode : '—');
+
+  // triggers
+  const sel = $('#trigger-target');
+  const want = S.triggers.targets.join(',');
+  if (sel.dataset.v !== want) { sel.innerHTML = S.triggers.targets.map((t) => '<option>' + esc(t) + '</option>').join(''); sel.dataset.v = want; }
+  $('#trigger-ctl').style.display = S.triggers.targets.length ? '' : 'none';
+  $('#trigger').disabled = S.triggers.busy || mode !== 'live';
+
+  renderChips();
+
+  // feeds
+  const feeds = $('#feeds');
+  for (const s of sessions) {
+    let el = feeds.querySelector('[data-key="' + CSS.escape(s.key) + '"]');
+    if (!el) { el = document.createElement('div'); el.className = 'feed'; el.dataset.key = s.key; el.dataset.testid = 'feed'; el.setAttribute('data-testid', 'feed'); el.onclick = () => openViewer(s.key, null); feeds.appendChild(el); }
+    const fr = s.frames[s.frames.length - 1];
+    const lastFault = [...S.faults].reverse().find((f) => f.key === s.key && !hiddenTypes.has(f.fault.type));
+    const boxes = lastFault && fr && fr.step <= lastFault.step + 2 ? lastFault.fault.highlight : [];
+    const sig = (fr ? fr.url : '') + '|' + s.status + '|' + s.faults + '|' + boxes.length;
+    el.classList.toggle('faulted', s.faults > 0);
+    el.classList.toggle('hidden', hiddenPersonas.has(s.persona));
+    if (el.dataset.sig === sig) continue;
+    el.dataset.sig = sig;
+    el.innerHTML = '<div class="hd"><b>' + esc(s.persona) + '</b><small>' + esc(s.vp.label || s.vp.width + 'x' + s.vp.height) + ' <span class="st ' + esc(s.status) + '">' + esc(s.status) + '</span></small></div>' +
+      '<div class="shot">' + shotHtml(fr, boxes, s.last && s.last.ok && s.last.action && s.last.action.kind === 'tapXY' ? s.last.action : null) + '</div>' +
+      '<div class="cap">' + (s.last ? 'step ' + s.last.step + ' · ' + (s.t / 1000).toFixed(2) + 's · ' + esc(describe(s.last.action)) : '') + (s.faults ? ' · <b style="color:var(--bad)">◆ ' + s.faults + '</b>' : '') + '</div>';
+  }
+  const shown = new Set(sessions.map((s) => s.key));
+  for (const el of [...feeds.children]) if (!shown.has(el.dataset.key)) el.remove();
+  $('#feeds-note').textContent = sessions.length ? sessions.length + ' sessions' : '';
+
+  renderLanes(sessions);
+
+  // faults
+  const list = $('#faults');
+  const visible = S.faults.filter((f) => !hiddenTypes.has(f.fault.type) && !hiddenPersonas.has(f.persona));
+  $('#no-faults').style.display = visible.length ? 'none' : '';
+  for (const f of S.faults) {
+    let el = list.querySelector('[data-sig="' + CSS.escape(f.sig) + '"]');
+    if (!el) {
+      el = document.createElement('div'); el.className = 'fcard'; el.dataset.sig = f.sig; el.setAttribute('data-testid', 'fault-card');
+      list.insertBefore(el, list.children[1] || null);
+    }
+    el.dataset.type = f.fault.type;
+    el.style.display = hiddenTypes.has(f.fault.type) || hiddenPersonas.has(f.persona) ? 'none' : '';
+    const fr = { url: f.frameUrl, vp: f.fault.viewport };
+    const vw = f.fault.viewport;
+    const h = '<div class="shot" style="max-width:' + Math.round(Math.min(1, 300 / vw.height * vw.width / 360) * 100) + '%;margin:0 auto">' + (f.frameUrl ? shotHtml(fr, f.fault.highlight) : '<div class="empty">no frame</div>') + '</div>' +
+      '<div class="t"><span class="tag" style="background:' + color(f.fault.type) + '">' + f.fault.type + '</span> ' + esc(f.fault.title) + '</div>' +
+      '<div class="m">run <b>' + esc(f.runId) + '</b> · <span class="sev-' + f.fault.severity + '">' + f.fault.severity + '</span> · ' + esc(f.fault.subtype) + ' · ' + esc(f.sessionId) + ' · step ' + f.step + ' · t=' + (f.t / 1000).toFixed(2) + 's · seen by ' + esc(f.personas.join(', ')) + (f.count > 1 ? ' (×' + f.count + ')' : '') + '</div>' +
+      '<div class="row"><button data-act="replay" data-testid="fault-replay">▶ Replay to fault</button></div>';
+    if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; el.querySelector('[data-act=replay]').onclick = () => openViewer(f.key, f); }
+  }
+
+  // action log
+  const log = $('#actions');
+  const lines = S.log.filter((l) => !l.persona || !hiddenPersonas.has(l.persona)).slice(-300);
+  const stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+  log.innerHTML = lines.map((l) => '<div class="' + l.cls + '">' + esc(l.text) + '</div>').join('');
+  if (stick) log.scrollTop = log.scrollHeight;
+
+  renderFix();
+  renderTele();
+  $('#artifacts').innerHTML = S.artifacts.length ? S.artifacts.map((a) => '<a target="_blank" href="' + esc(a.url) + '" data-testid="artifact">' + esc((a.job ? a.job + ' · ' : '') + a.label) + '</a>').join('') : 'None yet.';
+}
+
+function renderLanes(sessions) {
+  const vis = sessions.filter((s) => !hiddenPersonas.has(s.persona));
+  const W = 1000, L = 210, H = 26, top = 18;
+  const maxT = Math.max(1000, ...vis.map((s) => s.t));
+  const x = (t) => L + (t / maxT) * (W - L - 12);
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + (top + vis.length * H + 6) + '" xmlns="http://www.w3.org/2000/svg">';
+  const stepS = maxT > 60000 ? 10 : maxT > 20000 ? 5 : maxT > 8000 ? 2 : 1;
+  for (let s = 0; s * 1000 <= maxT; s += stepS) svg += '<line x1="' + x(s * 1000) + '" x2="' + x(s * 1000) + '" y1="12" y2="' + (top + vis.length * H) + '" stroke="#2c2754"/><text class="ax" x="' + x(s * 1000) + '" y="10" text-anchor="middle">' + s + 's</text>';
+  vis.forEach((s, i) => {
+    const y = top + i * H;
+    svg += '<text class="lbl" x="4" y="' + (y + 16) + '">' + esc(s.id.length > 30 ? s.id.slice(0, 29) + '…' : s.id) + '</text>';
+    svg += '<rect x="' + L + '" y="' + (y + 4) + '" width="' + (x(s.t) - L).toFixed(1) + '" height="' + (H - 8) + '" rx="4" fill="' + (s.status === 'live' ? '#2c2754' : '#221e40') + '"/>';
+    for (const a of S.actions) if (a.key === s.key) svg += '<line x1="' + x(a.t).toFixed(1) + '" x2="' + x(a.t).toFixed(1) + '" y1="' + (y + 6) + '" y2="' + (y + H - 6) + '" stroke="' + (!a.ok ? '#ff4d5e' : a.source === 'model' ? '#36c5f0' : '#8f8ab8') + '" stroke-width="1.5"/>';
+    for (const f of S.faults) if (f.key === s.key && !hiddenTypes.has(f.fault.type)) {
+      const cx = x(f.t), cy = y + H / 2;
+      svg += '<path data-testid="lane-fault" data-sig="' + esc(f.sig) + '" d="M' + cx + ' ' + (cy - 8) + 'L' + (cx + 8) + ' ' + cy + 'L' + cx + ' ' + (cy + 8) + 'L' + (cx - 8) + ' ' + cy + 'Z" fill="' + color(f.fault.type) + '" stroke="#fff" stroke-width="1.2" style="cursor:pointer"><title>' + esc(f.fault.type + ': ' + f.fault.title) + '</title></path>';
+    }
+  });
+  svg += '</svg>';
+  const host = $('#lanes-svg');
+  if (host.dataset.h !== svg) { host.innerHTML = svg; host.dataset.h = svg;
+    host.querySelectorAll('[data-sig]').forEach((p) => (p.onclick = () => { const f = S.faultSigs.get(p.dataset.sig); if (f) openViewer(f.key, f); })); }
+}
+
+const ICON = { running: '◌', pass: '✓', fail: '✗', skip: '–', info: 'i' };
+function renderFix() {
+  if (!S.phases.length) return;
+  $('#fix-steps').innerHTML = S.phases.map((p) => '<li class="' + p.status + '" data-testid="fix-step" data-phase="' + esc(p.phase) + '" data-status="' + p.status + '"><span class="i">' + ICON[p.status] + '</span><span><b>' + esc(p.phase) + '</b>' + (p.job ? ' <span class="mute">' + esc(p.job) + '</span>' : '') + (p.detail ? '<small>' + esc(p.detail) + '</small>' : '') + '</span></li>').join('');
+}
+
+function renderTele() {
+  for (const [k, id] of [['fireworks', 'fw'], ['nexus', 'nx']]) {
+    const t = S.tele[k];
+    if (!t) continue;
+    const s = $('#tele-' + id + '-s'); s.textContent = t.status; s.className = 's ' + t.status;
+    $('#tele-' + id + '-l').textContent = t.label;
+    $('#tele-' + id + '-d').innerHTML = Object.entries(t.data || {}).map(([a, b]) => '<dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd>').join('');
+  }
+}
+
+/* ------------------------------------------------------------------ frame viewer (per-fault replay) */
+let V = null, vTimer = null;
+function openViewer(key, fault) {
+  const s = S.sessions.get(key); if (!s) return;
+  let frames = s.frames;
+  if (fault) frames = frames.filter((f) => f.step <= fault.step);
+  if (!frames.length) return;
+  V = { s, fault, frames, i: fault ? 0 : frames.length - 1 };
+  $('#v-title').textContent = s.persona + ' · ' + s.id + (fault ? ' → ' + fault.fault.type + ': ' + fault.fault.title : '');
+  $('#v-range').max = frames.length - 1;
+  $('#viewer').classList.add('open');
+  showFrame();
+  if (fault) playViewer();
+}
+function showFrame() {
+  const fr = V.frames[V.i];
+  const atFault = V.fault && V.i === V.frames.length - 1;
+  $('#v-shot').innerHTML = shotHtml(fr, atFault ? V.fault.fault.highlight : [], fr.action && fr.action.kind === 'tapXY' ? fr.action : null);
+  $('#v-shot').style.maxWidth = Math.min(1060, fr.vp.width) + 'px';
+  $('#v-range').value = V.i;
+  $('#v-pos').textContent = (V.i + 1) + '/' + V.frames.length + ' · ' + (fr.t / 1000).toFixed(2) + 's';
+  $('#v-cap').innerHTML = 'step ' + fr.step + ' · ' + esc(describe(fr.action)) + (atFault ? ' <b style="color:var(--bad)">◆ ' + esc(V.fault.fault.type + '/' + V.fault.fault.subtype) + ' — ' + esc(V.fault.fault.detail.split('\n')[0]) + '</b>' : '');
+}
+function playViewer() {
+  clearInterval(vTimer);
+  $('#v-play').textContent = '❚❚';
+  vTimer = setInterval(() => { if (!V || V.i >= V.frames.length - 1) { clearInterval(vTimer); $('#v-play').textContent = '▶'; return; } V.i++; showFrame(); }, 220);
+}
+$('#v-play').onclick = () => { if (!V) return; if ($('#v-play').textContent === '▶') { if (V.i >= V.frames.length - 1) V.i = 0; playViewer(); } else { clearInterval(vTimer); $('#v-play').textContent = '▶'; } };
+$('#v-range').oninput = (e) => { clearInterval(vTimer); $('#v-play').textContent = '▶'; V.i = Number(e.target.value); showFrame(); };
+$('#v-close').onclick = () => { clearInterval(vTimer); $('#viewer').classList.remove('open'); V = null; };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#v-close').click(); });
+
+/* ------------------------------------------------------------------ filters, replay, trigger */
+$('#fault-chips').onclick = (e) => { const c = e.target.closest('[data-type]'); if (!c) return; const t = c.dataset.type; hiddenTypes.has(t) ? hiddenTypes.delete(t) : hiddenTypes.add(t); render(); };
+$('#persona-chips').onclick = (e) => { const c = e.target.closest('[data-persona]'); if (!c) return; const p = c.dataset.persona; hiddenPersonas.has(p) ? hiddenPersonas.delete(p) : hiddenPersonas.add(p); render(); };
+
+function rebuild(n) { S = fresh(); $('#feeds').innerHTML = ''; [...$('#faults').querySelectorAll('.fcard')].forEach((x) => x.remove()); for (let i = 0; i < n; i++) apply(all[i]); }
+function startReplay() {
+  clearTimeout(replayTimer);
+  mode = 'replay'; cursor = 0; rebuild(0); render();
+  $('#banner').classList.add('show');
+  const tick = () => {
+    if (mode !== 'replay') return;
+    if (cursor >= all.length) { $('#banner').textContent = 'Replay finished (' + all.length + ' events). Press ● Live to follow the live stream.'; return; }
+    const env = all[cursor++]; apply(env);
+    $('#banner').textContent = 'Replaying recorded stream · event ' + cursor + '/' + all.length + ' · ' + $('#speed').value + '× speed';
+    schedule();
+    const next = all[cursor];
+    const gap = next ? Math.min(1500, Math.max(0, next.at - env.at)) / Number($('#speed').value) : 0;
+    replayTimer = setTimeout(tick, gap);
+  };
+  tick();
+}
+function goLive() { clearTimeout(replayTimer); mode = 'live'; $('#banner').classList.remove('show'); rebuild(all.length); render(); }
+$('#replay').onclick = startReplay;
+$('#live').onclick = goLive;
+$('#trigger').onclick = async () => {
+  const target = $('#trigger-target').value;
+  $('#trigger').disabled = true;
+  const r = await fetch('/api/trigger', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ target }) });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); alert('Trigger failed: ' + (j.error || r.status)); }
+};
+
+/* ------------------------------------------------------------------ SSE */
+function connect() {
+  const es = new EventSource('/events');
+  const conn = $('#conn');
+  es.onopen = () => { conn.className = 'pill ok'; conn.lastElementChild.textContent = 'live · SSE'; };
+  es.onerror = () => { conn.className = 'pill bad'; conn.lastElementChild.textContent = 'reconnecting…'; };
+  es.onmessage = (m) => {
+    const env = JSON.parse(m.data);
+    if (all.length && env.seq <= all[all.length - 1].seq) return; // duplicate after reconnect
+    all.push(env);
+    window.__PTS_EVENTS__ = all.length;
+    if (mode === 'live') { apply(env); schedule(); }
+    else if (env.event.type === 'triggers') S.triggers = { targets: env.event.targets, busy: env.event.busy };
+  };
+}
+connect();
+</script>
+</body>
+</html>

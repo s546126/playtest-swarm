@@ -1,0 +1,25 @@
+{
+  "name": "@playtest-swarm/cli",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "playtest-swarm contributors",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "dependencies": {
+    "@playtest-swarm/sandbox-core": "0.1.0",
+    "@playtest-swarm/fault-detectors": "0.1.0",
+    "@playtest-swarm/swarm-engine": "0.1.0",
+    "@playtest-swarm/reporter": "0.1.0",
+    "@playtest-swarm/live-dashboard": "0.1.0"
+  },
+  "bin": {
+    "playtestswarm": "./bin/playtestswarm.js"
+  }
+}

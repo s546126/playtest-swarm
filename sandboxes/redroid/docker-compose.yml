@@ -1,0 +1,35 @@
+# Redroid (Android in a container) target for AdbMobileSandbox.
+#
+# Host requirements — check BEFORE `docker compose up`:
+#   * Linux host kernel with binder support. Either the binder_linux module
+#       sudo modprobe binder_linux devices="binder,hwbinder,vndbinder"
+#     or a kernel with CONFIG_ANDROID_BINDERFS=y (binderfs is mounted by the container).
+#     Check: grep -E 'binder' /proc/filesystems   or   ls /dev/binder*
+#   * Older images (Android <= 11) also need ashmem: sudo modprobe ashmem_linux
+#   * x86_64 host → use an x86_64 image; arm64 host → arm64 image. No CPU emulation.
+#   * Redroid itself does NOT need /dev/kvm (it is a container, not a VM). KVM is only
+#     required by VM-based alternatives (Android Emulator / Cuttlefish).
+#   * `privileged: true` is required for binder/binderfs access. Run on a disposable host.
+#
+# Usage:
+#   docker compose -f sandboxes/redroid/docker-compose.yml up -d
+#   adb connect 127.0.0.1:5555
+#   adb -s 127.0.0.1:5555 install your-app.apk
+#   npx playtestswarm run --adb com.your.app --serial 127.0.0.1:5555
+services:
+  redroid:
+    image: redroid/redroid:14.0.0-latest
+    container_name: playtestswarm-redroid
+    privileged: true
+    restart: "no"
+    ports:
+      - "127.0.0.1:5555:5555"   # adb, bound to loopback only
+    volumes:
+      - redroid-data:/data
+    command:
+      - androidboot.redroid_width=390
+      - androidboot.redroid_height=844
+      - androidboot.redroid_dpi=320
+      - androidboot.redroid_gpu_mode=guest   # software rendering; no host GPU needed
+volumes:
+  redroid-data:

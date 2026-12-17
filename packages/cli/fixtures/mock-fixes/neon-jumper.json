@@ -1,0 +1,24 @@
+{
+  "target": "neon-jumper",
+  "description": "Scripted reference fix for the three planted Neon Jumper bugs (mock runner — not model output).",
+  "edits": [
+    {
+      "file": "game.js",
+      "note": "wall-clip softlock: keep the runner outside the wall",
+      "find": "const LEDGE_INSET = 10;",
+      "replace": "const LEDGE_INSET = -2;"
+    },
+    {
+      "file": "game.js",
+      "note": "rapid-jump TypeError: skip the trail when the particle pool is empty",
+      "find": "      const part = pool.pop(); // BUG #2: no guard when the pool is empty\n",
+      "replace": "      const part = pool.pop();\n      if (!part) return; // pool exhausted: skip the trail\n"
+    },
+    {
+      "file": "style.css",
+      "note": "narrow-screen HUD: pin to the top, below the controls, without pointer events",
+      "find": "#hud { position: fixed; top: auto; left: 0; right: 0; bottom: 20px; height: 56px; border-radius: 0;\n    justify-content: space-around; align-items: center; z-index: 20; font-size: 12px; }",
+      "replace": "#hud { position: fixed; top: 0; left: 0; right: 0; bottom: auto; height: 56px; border-radius: 0; pointer-events: none;\n    justify-content: space-around; align-items: center; z-index: 4; font-size: 12px; }"
+    }
+  ]
+}

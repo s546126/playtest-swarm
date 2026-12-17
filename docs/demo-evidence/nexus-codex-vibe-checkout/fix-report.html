@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlaytestSwarm fix · vibe-checkout · fixed</title>
+<style>
+:root{--bg:#0d0b1f;--card:#17142e;--line:#2c2754;--fg:#ece9ff;--mute:#8f8ab8;--ok:#3ddc97;--bad:#ff4d5e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
+header{padding:20px 28px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:22px}h1 b{color:#ff4fd8}
+.status{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:99px;font-weight:800;background:var(--ok);color:#0d0b1f}
+main{padding:18px 28px;display:grid;gap:16px;max-width:1300px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}.card .n{font-size:26px;font-weight:800}.card .k{color:var(--mute);font-size:12px}
+.arrow{color:var(--mute);font-weight:400;margin:0 6px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow:auto}
+h2{font-size:14px;margin:0 0 10px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}.mute{color:var(--mute)}
+.tag{display:inline-block;padding:0 7px;border-radius:6px;font-size:11px;font-weight:700;color:#14102b;background:#c792ea}
+.t-SoftlockFreeze{background:#ff6b6b}.t-ConsoleError{background:#ffb347}.t-DeadClick{background:#c792ea}.t-LayoutOverflow{background:#36c5f0}.t-MobileCrash{background:#ff4fd8}
+pre.diff{background:#0b0a18;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;overflow:auto;max-height:640px}
+pre.diff .a{color:#3ddc97}pre.diff .r{color:#ff6b6b}pre.diff .u{color:#36c5f0}pre.diff .h{color:var(--mute);font-weight:700}
+dl{display:grid;grid-template-columns:auto 1fr;gap:0 10px;margin:0;font-size:12px}dt{color:var(--mute)}dd{margin:0}
+a{color:#36c5f0}code{font-size:12px}
+</style></head><body>
+<header><h1>Playtest<b>Swarm</b> fix · vibe-checkout</h1>
+<div class="mute">runner <code>nexus-codex</code> — codex exec with isolated CODEX_HOME=&lt;isolated-CODEX_HOME&gt; (Fireworks Nexus) · started 2026-12-17T07:18:03.281Z</div>
+<div class="status" data-testid="fix-status">FIXED ✓</div></header>
+<main>
+<div class="cards">
+ <div class="card"><div class="n"><span class="bad">3</span><span class="arrow">→</span><span class="ok">0</span></div><div class="k">swarm faults before → after</div></div>
+ <div class="card"><div class="n"><span class="bad">3</span><span class="arrow">→</span><span class="ok">0</span></div><div class="k">failing repro tests before → after</div></div>
+ <div class="card"><div class="n">2 <small class="mute">files</small></div><div class="k"><span class="ok">+5</span> / <span class="bad">−4</span> lines</div></div>
+ <div class="card"><div class="n">43.6s</div><div class="k">end-to-end · swarm 17.9s · fix 10.3s · verify 13.8s</div></div>
+ <div class="card"><div class="n ok">untouched</div><div class="k">original source (worked on a copy)</div></div>
+</div>
+<section><h2>Faults</h2><table><tr><th>id</th><th>type</th><th>title</th><th>found by</th><th>after fix</th></tr><tr><td>F1</td><td><span class="tag t-ConsoleError">ConsoleError</span><br><small class="mute">uncaught-exception</small></td><td>Uncaught TypeError</td><td>chaos-gremlin</td><td class="ok">fixed ✓</td></tr><tr><td>F2</td><td><span class="tag t-LayoutOverflow">LayoutOverflow</span><br><small class="mute">offscreen-control</small></td><td>&quot;Place order →&quot; pushed outside the 390px viewport</td><td>mobile-viewport-fuzzer</td><td class="ok">fixed ✓</td></tr><tr><td>F3</td><td><span class="tag t-DeadClick">DeadClick</span><br><small class="mute">no-response</small></td><td>Dead click on &quot;Apply&quot;</td><td>mobile-viewport-fuzzer, speedrunner, clueless-newbie</td><td class="ok">fixed ✓</td></tr></table>
+</section>
+<section><h2>Repro tests (repro.spec.ts, strict mode)</h2><table><tr><th>test</th><th>before fix</th><th>after fix</th></tr><tr><td>F1 [ConsoleError/uncaught-exception] Uncaught TypeError</td><td class="bad">FAIL</td><td class="ok">PASS</td></tr><tr><td>F2 [LayoutOverflow/offscreen-control] &quot;Place order →&quot; pushed outside the 390px viewport</td><td class="bad">FAIL</td><td class="ok">PASS</td></tr><tr><td>F3 [DeadClick/no-response] Dead click on &quot;Apply&quot;</td><td class="bad">FAIL</td><td class="ok">PASS</td></tr></table></section>
+<section><h2>Fix iterations</h2><table><tr><th>#</th><th>runner</th><th>time</th><th>repro</th><th>swarm re-run</th><th>telemetry</th></tr><tr><td>#1</td><td class="ok">codex finished in 1 turns</td><td>10.3s</td><td>3/3 pass</td><td>0 fault(s)</td><td><dl><dt>runner</dt><dd>nexus-codex</dd><dt>wall ms</dt><dd>10305</dd><dt>turns</dt><dd>1</dd><dt>items</dt><dd>5</dd><dt>input tokens</dt><dd>52895</dd><dt>output tokens</dt><dd>2084</dd><dt>cache read tokens</dt><dd>39014</dd></dl><small class="mute">telemetry: live</small></td></tr></table></section>
+<section><h2>Diff (app.js +3/-2, style.css +2/-2)</h2><pre class="diff"><span class="h">diff --git before/app.js after/app.js</span>
+<span class="h">index fd4fb84..489f47d 100644</span>
+<span class="h">--- before/app.js</span>
+<span class="h">+++ after/app.js</span>
+<span class="u">@@ -53,8 +53,9 @@</span>
+<span class="">     inflight[line.id] = { line: line, seq: seq };</span>
+<span class="">     setTimeout(function () {</span>
+<span class="">       const req = inflight[line.id];</span>
+<span class="a">+      if (!req) return;</span>
+<span class="">       delete inflight[line.id];</span>
+<span class="r">-      req.line.lineTotal = req.line.price * req.line.qty; // BUG #2: req is undefined for the 2nd response</span>
+<span class="a">+      req.line.lineTotal = req.line.price * req.line.qty;</span>
+<span class="">       render();</span>
+<span class="">     }, 180);</span>
+<span class="">   }</span>
+<span class="u">@@ -70,7 +71,7 @@</span>
+<span class="">   });</span>
+<span class=""> </span>
+<span class="">   // BUG #1: wrong selector — nothing is ever bound to the visible Apply button.</span>
+<span class="r">-  const couponBtn = document.querySelector(&#39;#coupon-apply&#39;);</span>
+<span class="a">+  const couponBtn = document.querySelector(&#39;#apply-coupon&#39;);</span>
+<span class="">   if (couponBtn) {</span>
+<span class="">     couponBtn.addEventListener(&#39;click&#39;, function () {</span>
+<span class="">       const code = $(&#39;#coupon-code&#39;).value.trim().toUpperCase();</span>
+<span class="h">diff --git before/style.css after/style.css</span>
+<span class="h">index a3bdc18..c225cd0 100644</span>
+<span class="h">--- before/style.css</span>
+<span class="h">+++ after/style.css</span>
+<span class="u">@@ -20,8 +20,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }</span>
+<span class=""> .coupon p { flex-basis: 100%; margin: 0; min-height: 1.4em; color: #9cf59c; }</span>
+<span class=""> /* BUG (intentional): nowrap row + fixed min-widths. At 390px the CTA is pushed past</span>
+<span class="">    the right edge, and because overflow-x is clipped it can never be scrolled into view. */</span>
+<span class="r">-.summary { display: flex; flex-wrap: nowrap; gap: 16px; align-items: stretch; background: var(--card); padding: 16px; border-radius: 14px; }</span>
+<span class="r">-.totals { min-width: 300px; display: grid; gap: 4px; }</span>
+<span class="a">+.summary { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; background: var(--card); padding: 16px; border-radius: 14px; }</span>
+<span class="a">+.totals { flex: 1 1 200px; min-width: 0; display: grid; gap: 4px; }</span>
+<span class=""> .totals span { float: right; }</span>
+<span class=""> .grand { font-weight: 800; font-size: 18px; }</span>
+<span class=""> #place-order { min-width: 170px; white-space: nowrap; font-size: 17px; }</span>
+<span class=""></span></pre></section>
+<section><h2>Artifacts</h2>
+<a href="before/report.html">before/report.html</a> · <a href="before/repro.spec.ts">before/repro.spec.ts</a> · <a href="before/fix-prompt.md">before/fix-prompt.md</a> · <a href="after/report.html">after/report.html</a> · <a href="fix.diff">fix.diff</a> · <a href="fix-summary.json">fix-summary.json</a>
+<p class="mute">Fixed working copy: <code>&lt;tmp-working-copy&gt;/app</code></p></section>
+</main></body></html>

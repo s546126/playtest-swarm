@@ -1,0 +1,8 @@
+{
+  "target": "vibe-checkout",
+  "expected": [
+    { "id": "dead-coupon-button", "type": "DeadClick", "subtype": "no-response", "match": "#apply-coupon" },
+    { "id": "quantity-race-typeerror", "type": "ConsoleError", "subtype": "uncaught-exception", "match": "reading 'line'" },
+    { "id": "mobile-cta-offscreen", "type": "LayoutOverflow", "subtype": "offscreen-control", "match": "#place-order" }
+  ]
+}

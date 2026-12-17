@@ -1,0 +1,163 @@
+{
+  "tool": "playtestswarm fix",
+  "version": "0.2.0",
+  "target": "vibe-checkout",
+  "kind": "web",
+  "source": "<repo>/examples/vibe-checkout",
+  "workDir": "<tmp-working-copy>/app",
+  "outDir": "<out>/fix/vibe-checkout",
+  "runner": {
+    "name": "nexus-codex",
+    "description": "codex exec with isolated CODEX_HOME=<isolated-CODEX_HOME> (Fireworks Nexus)"
+  },
+  "status": "fixed",
+  "verified": {
+    "reproPassAfter": true,
+    "swarmCleanAfter": true,
+    "reproFailedBefore": true,
+    "sourceUntouched": true
+  },
+  "timings": {
+    "totalMs": 43636,
+    "swarmBeforeMs": 17885,
+    "runnerMs": 10305,
+    "verifyMs": 13815
+  },
+  "before": {
+    "swarm": {
+      "dir": "<out>/fix/vibe-checkout/before",
+      "durationMs": 7375,
+      "sessions": 7,
+      "actions": 200,
+      "mode": "offline-heuristic",
+      "faults": [
+        {
+          "id": "F1",
+          "type": "ConsoleError",
+          "subtype": "uncaught-exception",
+          "severity": "critical",
+          "title": "Uncaught TypeError",
+          "signature": "ConsoleError|uncaught|TypeError: Cannot read properties of undefined (reading 'line')",
+          "personas": [
+            "chaos-gremlin"
+          ]
+        },
+        {
+          "id": "F2",
+          "type": "LayoutOverflow",
+          "subtype": "offscreen-control",
+          "severity": "critical",
+          "title": "\"Place order →\" pushed outside the 390px viewport",
+          "signature": "LayoutOverflow|offscreen|#place-order|phone",
+          "personas": [
+            "mobile-viewport-fuzzer"
+          ]
+        },
+        {
+          "id": "F3",
+          "type": "DeadClick",
+          "subtype": "no-response",
+          "severity": "major",
+          "title": "Dead click on \"Apply\"",
+          "signature": "DeadClick|#apply-coupon",
+          "personas": [
+            "mobile-viewport-fuzzer",
+            "speedrunner",
+            "clueless-newbie"
+          ]
+        }
+      ]
+    },
+    "repro": {
+      "ok": false,
+      "passed": 0,
+      "failed": 3,
+      "skipped": 0,
+      "durationMs": 1613,
+      "tests": [
+        {
+          "title": "F1 [ConsoleError/uncaught-exception] Uncaught TypeError",
+          "status": "failed"
+        },
+        {
+          "title": "F2 [LayoutOverflow/offscreen-control] \"Place order →\" pushed outside the 390px viewport",
+          "status": "failed"
+        },
+        {
+          "title": "F3 [DeadClick/no-response] Dead click on \"Apply\"",
+          "status": "failed"
+        }
+      ],
+      "logPath": "<out>/fix/vibe-checkout/logs/repro-before.log"
+    }
+  },
+  "iterations": [
+    {
+      "iteration": 1,
+      "runner": {
+        "ok": true,
+        "durationMs": 10305,
+        "telemetryStatus": "live",
+        "telemetry": {
+          "runner": "nexus-codex",
+          "wall ms": 10305,
+          "turns": 1,
+          "items": 5,
+          "input tokens": 52895,
+          "output tokens": 2084,
+          "cache read tokens": 39014
+        },
+        "summary": "codex finished in 1 turns",
+        "log": "logs/runner-nexus-codex-1.log"
+      },
+      "repro": {
+        "ok": true,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "durationMs": 1574,
+        "tests": [
+          {
+            "title": "F1 [ConsoleError/uncaught-exception] Uncaught TypeError",
+            "status": "passed"
+          },
+          {
+            "title": "F2 [LayoutOverflow/offscreen-control] \"Place order →\" pushed outside the 390px viewport",
+            "status": "passed"
+          },
+          {
+            "title": "F3 [DeadClick/no-response] Dead click on \"Apply\"",
+            "status": "passed"
+          }
+        ],
+        "logPath": "<out>/fix/vibe-checkout/logs/repro-after-1.log"
+      },
+      "swarm": {
+        "dir": "<out>/fix/vibe-checkout/after",
+        "durationMs": 6888,
+        "sessions": 7,
+        "actions": 200,
+        "mode": "offline-heuristic",
+        "faults": []
+      }
+    }
+  ],
+  "diff": {
+    "files": [
+      {
+        "file": "app.js",
+        "added": 3,
+        "removed": 2
+      },
+      {
+        "file": "style.css",
+        "added": 2,
+        "removed": 2
+      }
+    ],
+    "added": 5,
+    "removed": 4,
+    "patchPath": "<out>/fix/vibe-checkout/fix.diff"
+  },
+  "startedAt": "2026-12-17T07:18:03.281Z"
+}

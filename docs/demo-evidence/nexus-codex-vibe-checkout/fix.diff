@@ -1,0 +1,39 @@
+diff --git before/app.js after/app.js
+index fd4fb84..489f47d 100644
+--- before/app.js
++++ after/app.js
+@@ -53,8 +53,9 @@
+     inflight[line.id] = { line: line, seq: seq };
+     setTimeout(function () {
+       const req = inflight[line.id];
++      if (!req) return;
+       delete inflight[line.id];
+-      req.line.lineTotal = req.line.price * req.line.qty; // BUG #2: req is undefined for the 2nd response
++      req.line.lineTotal = req.line.price * req.line.qty;
+       render();
+     }, 180);
+   }
+@@ -70,7 +71,7 @@
+   });
+ 
+   // BUG #1: wrong selector — nothing is ever bound to the visible Apply button.
+-  const couponBtn = document.querySelector('#coupon-apply');
++  const couponBtn = document.querySelector('#apply-coupon');
+   if (couponBtn) {
+     couponBtn.addEventListener('click', function () {
+       const code = $('#coupon-code').value.trim().toUpperCase();
+diff --git before/style.css after/style.css
+index a3bdc18..c225cd0 100644
+--- before/style.css
++++ after/style.css
+@@ -20,8 +20,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
+ .coupon p { flex-basis: 100%; margin: 0; min-height: 1.4em; color: #9cf59c; }
+ /* BUG (intentional): nowrap row + fixed min-widths. At 390px the CTA is pushed past
+    the right edge, and because overflow-x is clipped it can never be scrolled into view. */
+-.summary { display: flex; flex-wrap: nowrap; gap: 16px; align-items: stretch; background: var(--card); padding: 16px; border-radius: 14px; }
+-.totals { min-width: 300px; display: grid; gap: 4px; }
++.summary { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; background: var(--card); padding: 16px; border-radius: 14px; }
++.totals { flex: 1 1 200px; min-width: 0; display: grid; gap: 4px; }
+ .totals span { float: right; }
+ .grand { font-weight: 800; font-size: 18px; }
+ #place-order { min-width: 170px; white-space: nowrap; font-size: 17px; }

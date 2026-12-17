@@ -1,0 +1,8 @@
+{
+  "target": "idroid-mock-app",
+  "expected": [
+    { "id": "save-empty-title-crash", "type": "MobileCrash", "subtype": "crash", "match": "NSInvalidArgumentException" },
+    { "id": "sync-deadlock-anr", "type": "MobileCrash", "subtype": "anr", "match": "0x8badf00d" },
+    { "id": "sync-deadlock-ui-freeze", "type": "SoftlockFreeze", "subtype": "ui-freeze", "match": "home" }
+  ]
+}

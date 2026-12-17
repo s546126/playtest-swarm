@@ -1,0 +1,23 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "packages/sandbox-core"
+    },
+    {
+      "path": "packages/fault-detectors"
+    },
+    {
+      "path": "packages/swarm-engine"
+    },
+    {
+      "path": "packages/live-dashboard"
+    },
+    {
+      "path": "packages/reporter"
+    },
+    {
+      "path": "packages/cli"
+    }
+  ]
+}

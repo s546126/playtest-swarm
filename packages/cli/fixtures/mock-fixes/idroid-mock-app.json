@@ -1,0 +1,24 @@
+{
+  "target": "idroid-mock-app",
+  "description": "Scripted reference fix for the planted PocketNotes bugs (mock runner — not model output).",
+  "edits": [
+    {
+      "file": "app.mjs",
+      "note": "empty-title crash: never insert nil",
+      "find": "const title = s.draft.title.trim() ? s.draft.title.trim() : null; // nil when empty",
+      "replace": "const title = s.draft.title.trim() || 'Untitled'; // never insert nil"
+    },
+    {
+      "file": "app.mjs",
+      "note": "sync deadlock: coalesce re-entrant taps instead of waiting on the main thread",
+      "find": "          ctx.log('warn', 'SyncEngine.flush: waiting on syncSemaphore (main thread)');\n          ctx.blockMainThread(60000, 'dispatch_semaphore_wait on main thread in SyncEngine.flush');\n          return next;",
+      "replace": "          ctx.log('info', 'SyncEngine: sync already running, tap coalesced');\n          return next;"
+    },
+    {
+      "file": "app.mjs",
+      "note": "export crash: nothing to export is not an error",
+      "find": "          throw new NativeException('NSRangeException', '*** -[__NSArrayM objectAtIndex:]: index 0 beyond bounds for empty array');",
+      "replace": "          ctx.log('info', 'Export: nothing to export');\n          next.screen = 'home';\n          return next;"
+    }
+  ]
+}

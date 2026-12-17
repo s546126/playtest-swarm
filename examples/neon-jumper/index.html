@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Neon Jumper</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="stage">
+    <canvas id="game" width="800" height="400" aria-label="Neon Jumper playfield"></canvas>
+    <div id="hud" data-hud>
+      <span id="hud-distance">DIST 0</span>
+      <span id="hud-score">SCORE 0</span>
+      <span id="hud-lives">♥♥♥</span>
+      <span id="hud-combo">COMBO x1</span>
+    </div>
+    <div id="title-card">
+      <h1>NEON JUMPER</h1>
+      <p>Run right, jump the neon walls, reach the beacon.</p>
+      <p class="keys">← → move · Space / ↑ jump · P pause</p>
+      <button id="start-btn" type="button">Start run</button>
+    </div>
+    <div id="end-card" hidden>
+      <h2 id="end-title">Beacon reached!</h2>
+      <button id="restart-btn" type="button">Play again</button>
+    </div>
+  </main>
+  <nav id="touch-controls" aria-label="Touch controls">
+    <button id="btn-left" type="button" aria-label="Move left">◀</button>
+    <button id="btn-pause" type="button" aria-label="Pause">II</button>
+    <button id="btn-jump" type="button" aria-label="Jump">JUMP</button>
+    <button id="btn-right" type="button" aria-label="Move right">▶</button>
+  </nav>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VibeCart — vibe-coded checkout</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <strong class="brand">VibeCart ✦</strong>
+    <form id="vibe-form" class="vibe" onsubmit="return false">
+      <input id="vibe-prompt" name="vibe" placeholder="Describe your store vibe…" aria-label="Vibe prompt" />
+      <button id="remix-btn" type="button">Remix vibe</button>
+    </form>
+  </header>
+
+  <main id="cart-view">
+    <h1>Your cart</h1>
+    <p id="vibe-caption" class="caption">Vibe: midnight neon</p>
+    <ul id="lines"></ul>
+
+    <section class="coupon" aria-label="Coupon">
+      <input id="coupon-code" placeholder="Coupon code" aria-label="Coupon code" />
+      <button id="apply-coupon" type="button">Apply</button>
+      <p id="coupon-msg" role="status"></p>
+    </section>
+
+    <section class="summary">
+      <div class="totals">
+        <div>Subtotal <span id="subtotal">$0.00</span></div>
+        <div>Discount <span id="discount">−$0.00</span></div>
+        <div class="grand">Total <span id="total">$0.00</span></div>
+      </div>
+      <button id="place-order" type="button">Place order →</button>
+    </section>
+  </main>
+
+  <main id="done-view" hidden>
+    <h1>Order placed 🎉</h1>
+    <p id="done-msg"></p>
+    <button id="back-btn" type="button">Back to cart</button>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

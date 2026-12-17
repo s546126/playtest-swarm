@@ -1,0 +1,3 @@
+- **F1**: Guarded `reprice()`'s timer callback with `if (!req) return;` so a stale response after the in-flight entry is deleted no longer dereferences `undefined`.
+- **F2**: Made `.summary` wrap (`flex-wrap: wrap`) and changed `.totals` to `flex: 1 1 200px; min-width: 0` so `#place-order` stays inside the mobile viewport.
+- **F3**: Bound the coupon handler to the actual button id `#apply-coupon` instead of `#coupon-apply`.

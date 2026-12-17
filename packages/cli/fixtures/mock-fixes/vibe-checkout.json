@@ -1,0 +1,30 @@
+{
+  "target": "vibe-checkout",
+  "description": "Scripted reference fix for the three planted VibeCart bugs (mock runner — not model output).",
+  "edits": [
+    {
+      "file": "app.js",
+      "note": "dead coupon button: bind the handler to the real button id",
+      "find": "const couponBtn = document.querySelector('#coupon-apply');",
+      "replace": "const couponBtn = document.querySelector('#apply-coupon');"
+    },
+    {
+      "file": "app.js",
+      "note": "quantity race: ignore superseded repricing responses",
+      "find": "      const req = inflight[line.id];\n      delete inflight[line.id];",
+      "replace": "      const req = inflight[line.id];\n      if (!req || req.seq !== seq) return; // superseded by a newer click\n      delete inflight[line.id];"
+    },
+    {
+      "file": "style.css",
+      "note": "mobile CTA overflow: let the summary row wrap",
+      "find": ".summary { display: flex; flex-wrap: nowrap;",
+      "replace": ".summary { display: flex; flex-wrap: wrap;"
+    },
+    {
+      "file": "style.css",
+      "note": "mobile CTA overflow: no fixed 300px totals column",
+      "find": ".totals { min-width: 300px;",
+      "replace": ".totals { flex: 1 1 200px; min-width: 0;"
+    }
+  ]
+}

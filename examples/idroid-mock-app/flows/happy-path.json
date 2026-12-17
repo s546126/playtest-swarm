@@ -1,0 +1,18 @@
+{
+  "name": "happy-path",
+  "description": "Onboard, write a note with a title, sync once, open settings. Expected: no faults.",
+  "seed": 7,
+  "settleMs": 300,
+  "actions": [
+    { "kind": "click", "target": "onb.continue" },
+    { "kind": "click", "target": "home.new" },
+    { "kind": "type", "target": "compose.title", "text": "Groceries 2" },
+    { "kind": "click", "target": "compose.save" },
+    { "kind": "click", "target": "home.sync" },
+    { "kind": "wait", "ms": 1500 },
+    { "kind": "click", "target": "home.settings" },
+    { "kind": "click", "target": "settings.export" },
+    { "kind": "click", "target": "home.note.0" },
+    { "kind": "click", "target": "detail.back" }
+  ]
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tsbuildinfo
+playtest-out/
+test-results/
+playwright-report/
+.env
+.env.*
+*.log
+.DS_Store
+demo/*.mp4

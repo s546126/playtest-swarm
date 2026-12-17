@@ -1,0 +1,8 @@
+# nexus codex status (redacted)
+Codex
+Connection: on
+Provider: Fireworks
+Auth: Codex sign-in; Fireworks key stored only in the isolated config.toml (value never logged)
+Model: auto
+# run telemetry (codex JSONL turn.completed)
+"type":"turn.completed","usage":{"input_tokens":52895,"cached_input_tokens":39014,"cache_write_input_tokens":0,"output_tokens":2084,"reasoning_output_tokens":1282}}

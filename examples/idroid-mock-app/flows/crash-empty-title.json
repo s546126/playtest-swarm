@@ -1,0 +1,11 @@
+{
+  "name": "crash-empty-title",
+  "description": "Save a note without a title. Expected: MobileCrash (NSInvalidArgumentException).",
+  "seed": 7,
+  "settleMs": 300,
+  "actions": [
+    { "kind": "click", "target": "onb.continue" },
+    { "kind": "click", "target": "home.new" },
+    { "kind": "click", "target": "compose.save" }
+  ]
+}
