@@ -1,6 +1,6 @@
 # PlaytestSwarm — Fireworks Ultra-fast Buildathon draft
 
-Track: **Indie Solo**. Deadline: **2026-12-20 23:59 PT**. Local preparation only; nothing
+Track: **Indie Solo**. Deadline: **2026-12-20 20:59 PT**. Local preparation only; nothing
 submitted or published yet.
 
 Demo video: https://youtu.be/Jfxssj9g2h4 (recorded separately on the Mac mini from [DEMO_SCRIPT.md](DEMO_SCRIPT.md)).
