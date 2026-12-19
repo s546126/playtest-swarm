@@ -3,7 +3,7 @@
 Track: **Indie Solo**. Deadline: **2026-12-20 20:59 PT**. Local preparation only; nothing
 submitted or published yet.
 
-Demo video: https://youtu.be/Jfxssj9g2h4 (recorded separately on the Mac mini from [DEMO_SCRIPT.md](DEMO_SCRIPT.md)).
+Demo video: https://youtu.be/2O6RE76Q5PA (recorded separately on the Mac mini from [DEMO_SCRIPT.md](DEMO_SCRIPT.md)).
 
 ## Pitch
 
@@ -57,7 +57,7 @@ then `fix --target vibe-checkout --runner nexus-codex --nexus-codex-home ~/.nexu
 | Repro before / after, swarm faults after | 0/3 passed / 3/3 passed, 0 faults |
 | Diff | `app.js +3/-2`, `style.css +2/-2` |
 | Redacted logs and summary path | [`docs/demo-evidence/`](demo-evidence/README.md) |
-| Recording / final video URL | rendered on the Mac mini 2026-12-17: `demo/playtest-swarm-demo.mp4` (local only, not committed; 87.6 s, 1920×1080 H.264 + AAC) / https://youtu.be/Jfxssj9g2h4 |
+| Recording / final video URL | Human-narrated final cut, 87.6 s / https://youtu.be/2O6RE76Q5PA |
 
 All values come from `fix-summary.json` and the Codex JSONL `turn.completed` line in the
 evidence folder. Paths there are redacted; no keys, private email addresses or internal hostnames.
@@ -80,13 +80,13 @@ PlaytestSwarm: persona agents find real bugs, Codex + @FireworksAI_HQ Nexus fixe
 Live: 43.6s end-to-end, 10.3s model fix, repro 0/3→3/3, re-test 0 faults.
 
 #Buildathon Indie Solo
-Demo: https://youtu.be/Jfxssj9g2h4
+Demo: https://youtu.be/2O6RE76Q5PA
 Code: https://github.com/s546126/playtest-swarm
 ```
 
 ## Publishing procedure (decided: clean single-commit export)
 
-Publish only after the Mac mini video is recorded and its URL is filled in (done: https://youtu.be/Jfxssj9g2h4).
+Publish only after the Mac mini video is recorded and its URL is filled in (done: https://youtu.be/2O6RE76Q5PA).
 The local history is **not** rewritten; the public repo gets one clean commit of the final tree.
 
 ```bash
@@ -114,12 +114,12 @@ fill `[REPO_URL_PENDING]` → X post → fill https://x.com/s546126nw/status/213
 | One-line description | Persona agent swarm that finds reproducible bugs, has Codex + Fireworks Nexus fix a copy, and proves the fix with replays |
 | Long description | "Pitch" + "Headline numbers" sections above |
 | Public repository URL | https://github.com/s546126/playtest-swarm (MIT licensed) |
-| Demo video URL (88 s, includes the required line; confirm the official length rule) | https://youtu.be/Jfxssj9g2h4 |
+| Demo video URL (88 s, includes the required line; confirm the official length rule) | https://youtu.be/2O6RE76Q5PA |
 | How Fireworks Nexus is used | Codex CLI fix runner routed through Nexus (`--runner nexus-codex`, isolated `CODEX_HOME`); Claude Code via Nexus also supported |
 | Evidence / metrics | `docs/demo-evidence/README.md` |
 | X post URL | https://x.com/s546126nw/status/2133651746312659328 |
 | Team | Solo — `[NAME / CONTACT EMAIL entered by owner in the form only]` |
 
 Repository URL: https://github.com/s546126/playtest-swarm (public, one clean commit).
-Demo video: https://youtu.be/Jfxssj9g2h4. Submission form: `[NOT_SUBMITTED]`.
+Demo video: https://youtu.be/2O6RE76Q5PA. Submission form: `[NOT_SUBMITTED]`.
 Keep zero git remotes and local main commits only until separately authorized.
