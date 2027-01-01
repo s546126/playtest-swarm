@@ -5,7 +5,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:pat
 import { serveStatic, type StaticServer } from '@playtest-swarm/sandbox-core';
 import type { SwarmResult } from '@playtest-swarm/swarm-engine';
 import { buildFixReportHtml } from './fix-report.js';
-import { execute, log, REPO_ROOT, rel, type Common, type Execution, type Job } from './pipeline.js';
+import { erroredSessions, execute, log, REPO_ROOT, rel, type Common, type Execution, type Job } from './pipeline.js';
 import { redact, runProc, type FixRunner, type FixRunnerResult } from './runners.js';
 
 /**
@@ -368,15 +368,17 @@ export async function runFixLoop(o: FixOptions): Promise<FixSummary> {
       iteration.swarm = currentSummary;
       summary.timings.verifyMs += Date.now() - tv;
       summary.verified.reproPassAfter = iteration.repro.ok;
-      summary.verified.swarmCleanAfter = currentSummary.faults.length === 0;
+      // Sessions that stopped on an error did not check the fix.
+      const swarmClean = currentSummary.faults.length === 0 && erroredSessions(current.result).length === 0;
+      summary.verified.swarmCleanAfter = swarmClean;
       hub?.publish({
         type: 'phase',
         job: name,
         phase: `swarm re-run #${i}`,
-        status: currentSummary.faults.length === 0 ? 'pass' : 'fail',
+        status: swarmClean ? 'pass' : 'fail',
         detail: `${currentSummary.faults.length} fault(s) after the fix (before: ${beforeSummary.faults.length})`,
       });
-      if (iteration.repro.ok && currentSummary.faults.length === 0) return await finish('fixed');
+      if (iteration.repro.ok && swarmClean) return await finish('fixed');
     }
     return await finish('not-fixed');
   } finally {

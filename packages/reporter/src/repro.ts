@@ -46,7 +46,9 @@ let server: Server | undefined;
 let baseUrl = process.env.PTS_TARGET_URL ?? '';
 
 test.beforeAll(async () => {
-  if (baseUrl) return;
+  // Do not test baseUrl here: a worker that runs a second test from this file still holds the URL of the
+  // server that afterAll closed.
+  if (process.env.PTS_TARGET_URL) return;
   const root = resolve(APP_DIR);
   server = createServer((req, res) => {
     const rel = normalize(decodeURIComponent((req.url ?? '/').split('?')[0]) === '/' ? '/index.html' : decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^[/\\]+/, '');
@@ -68,7 +70,9 @@ async function open(browser: Browser, vp: Vp, seed: number): Promise<Run> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.name + ': ' + e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.clock.install({ time: CLOCK_ORIGIN });
+  // Paused, so that only runFor() moves the page clock and real time never leaks in.
+  await page.clock.install({ time: CLOCK_ORIGIN - 3_600_000 });
+  await page.clock.pauseAt(CLOCK_ORIGIN);
   await page.addInitScript(initScript, seed);
   await page.goto(baseUrl, { waitUntil: 'load' });
   await page.clock.runFor(100);
