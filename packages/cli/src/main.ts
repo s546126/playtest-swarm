@@ -311,7 +311,8 @@ async function main(argv: string[]): Promise<number> {
 main(process.argv.slice(2)).then(
   (code) => process.exit(code),
   (e: unknown) => {
-    process.stderr.write(redact(`playtestswarm: ${(e as Error).stack ?? String(e)}\n`));
+    const err = e as Error;
+    process.stderr.write(redact(`playtestswarm: ${(process.env.PTS_DEBUG && err.stack) || err.message || String(e)}\n`));
     process.exit(1);
   },
 );

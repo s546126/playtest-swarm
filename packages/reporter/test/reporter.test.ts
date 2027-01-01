@@ -63,6 +63,7 @@ test('web repro spec maps every fault type to an assertion and is self-contained
   const spec = buildReproSpec(result, repros, { appDir: '/tmp/app' });
   assert.match(spec, /from '@playwright\/test'/);
   assert.ok(!spec.includes('@playtest-swarm'), 'web repro has no PlaytestSwarm dependency');
+  assert.match(spec, /clock\.pauseAt\(/, 'web repro does not depend on real time');
   assert.match(spec, /e\.includes\("TypeError: boom"\)/);
   assert.match(spec, /after\.mutations > before\.mutations/);
   assert.match(spec, /box\.x \+ box\.width <= VIEWPORT\.width/);

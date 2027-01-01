@@ -124,9 +124,11 @@ offline; it is always labelled `mock` and never presented as model output.
 
 ## Quick start
 
+You need Node ≥ 22 and [ffmpeg](https://ffmpeg.org/download.html) on your `PATH` (`brew install ffmpeg` or `apt install ffmpeg`). Chromium takes about 600 MB on disk.
+
 ```bash
 npm install
-npx playwright install --with-deps chromium    # once
+npx playwright install --with-deps chromium    # once; on Linux this also installs system packages with sudo
 npm run build
 npx playtestswarm demo --offline-heuristic     # all three planted-bug demos, no API key needed
 ```
@@ -144,6 +146,10 @@ npx playtestswarm run --adb com.your.app --serial 127.0.0.1:5555          # Andr
 npx playtestswarm run --idroid-device --serial <serial>                   # iOS apps inside iDroid
 npx playtestswarm --help
 ```
+
+`run` exits `0` when it played the app, whatever it found; add `--fail-on-fault` to exit `1` on any
+fault. If no session could play the app (wrong URL, server down, no `adb`), it exits `1` instead of
+reporting 0 faults. Set `PTS_DEBUG=1` to see stack traces.
 
 ## Artifacts
 

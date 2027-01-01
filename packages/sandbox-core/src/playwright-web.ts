@@ -276,7 +276,10 @@ export class PlaywrightWebSandbox implements SandboxDriver {
     this.t = 0;
     this.stepNo = 0;
     this.alive = true;
-    await page.clock.install({ time: CLOCK_ORIGIN });
+    // install() alone leaves the page clock following real time, so timers would depend on how
+    // fast this machine is. Pause it: from here on only step() moves it.
+    await page.clock.install({ time: CLOCK_ORIGIN - 3_600_000 });
+    await page.clock.pauseAt(CLOCK_ORIGIN);
     await page.addInitScript(initScript, o.seed);
     page.on('console', (msg) => {
       const type = msg.type();

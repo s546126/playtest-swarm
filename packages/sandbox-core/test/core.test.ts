@@ -202,6 +202,10 @@ test('PlaywrightWebSandbox: seeded RNG, fake clock, logs, layout metrics', async
     const miss = await a.act({ kind: 'click', target: '#cta' });
     assert.equal(miss.ok, false, 'off-screen CTA is unreachable');
     assert.match(miss.error ?? '', /outside the 340x600 viewport/);
+    const now = () => a.currentPage!.evaluate(() => Date.now());
+    const frozen = await now();
+    await new Promise((r) => setTimeout(r, 300));
+    assert.equal(await now(), frozen, 'real time does not move the page clock');
     const before = (await a.observe()).t;
     assert.ok((await a.act({ kind: 'click', target: '#boom' })).ok);
     await a.step(200);

@@ -94,6 +94,8 @@ export interface Execution {
   outDir: string;
 }
 
+export const erroredSessions = (result: SwarmResult) => result.sessions.filter((s) => s.endedBy === 'error');
+
 export async function execute(job: Job, c: Common, o: ExecuteOverrides = {}): Promise<Execution> {
   const outDir = o.outDir ?? resolve(c.out, job.name);
   const hub = c.hub;
@@ -109,8 +111,14 @@ export async function execute(job: Job, c: Common, o: ExecuteOverrides = {}): Pr
   const result = job.flow
     ? await runFlow(job.target, job.flow, { recordDir: framesDir, log, onEvent, runId: o.runId })
     : await runSwarm({ target: job.target, personas: c.personas, steps: c.steps, seed: c.seed, recordDir: framesDir, model, modelEvery: c.modelEvery, log, onEvent, runId: o.runId });
+  // A swarm that never reached the app finds 0 faults. That is not a clean result.
+  const errored = erroredSessions(result);
+  if (errored.length && errored.length === result.sessions.length) {
+    throw new Error(`could not play ${job.name}: all ${errored.length} sessions failed. First error: ${errored[0].error!.split('\n')[0]}`);
+  }
   const actions = result.sessions.reduce((n, s) => n + s.actions.length, 0);
   log(`  swarm: ${result.sessions.length} sessions, ${actions} actions, ${result.faults.length} unique faults in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  if (errored.length) log(`  WARNING: ${errored.length} of ${result.sessions.length} sessions stopped early on an error, so faults may be missing`);
   hub?.publish({
     type: 'phase',
     job: label,
